@@ -1,0 +1,6 @@
+{
+  "label": "Fake",
+  "confidence": 82,
+  "reason": "Emotional language + no credible source",
+  "flags": ["emotional", "no_source"]
+}

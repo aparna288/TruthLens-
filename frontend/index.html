@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TruthLens</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero-panel">
+        <div class="hero-copy">
+          <p class="eyebrow">TruthLens</p>
+          <h1>Detect fake, suspicious, or real news instantly.</h1>
+          <p class="hero-subtitle">
+            A clean, futuristic verification interface paired with a Python backend that scores credibility, analyzes source trust, and explains the verdict clearly.
+          </p>
+        </div>
+        <div class="hero-panel-card">
+          <p class="hero-tag">AI-driven news truth assessment</p>
+          <div class="hero-stats">
+            <div>
+              <strong>Real / Fake / Suspicious</strong>
+              <span>Clear final verdict.</span>
+            </div>
+            <div>
+              <strong>Credibility score</strong>
+              <span>Data-driven signal.</span>
+            </div>
+            <div>
+              <strong>Source reliability</strong>
+              <span>Publisher trust analysis.</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="card input-card">
+          <div class="section-title">
+            <h2>News verification</h2>
+            <p>Paste a headline, excerpt, or article text and the source URL.</p>
+          </div>
+
+          <label>
+            <span>News content</span>
+            <textarea id="story" placeholder="Paste news text here..."></textarea>
+          </label>
+
+          <label>
+            <span>Source URL</span>
+            <input id="source" type="text" placeholder="https://example.com/news/story" />
+          </label>
+
+          <div class="button-row">
+            <button id="analyze" class="button primary">Analyze story</button>
+            <button id="clear" class="button secondary">Clear</button>
+          </div>
+        </section>
+
+        <section class="card result-card">
+          <div class="section-title">
+            <h2>Analysis result</h2>
+            <p>Review the classification, score, and reasoning.</p>
+          </div>
+
+          <div class="status-panel">
+            <div class="status-badge" id="label">Pending</div>
+            <div class="status-value">
+              <span>Credibility</span>
+              <strong id="credibility">--%</strong>
+            </div>
+            <div class="status-value">
+              <span>Source reliability</span>
+              <strong id="source-reliability">--%</strong>
+            </div>
+          </div>
+
+          <div class="output-block">
+            <h3>Summary</h3>
+            <p id="summary">Enter text and source to see the TruthLens result.</p>
+          </div>
+
+          <div class="output-block">
+            <h3>Reasoning</h3>
+            <ul id="reason-list" class="reason-list">
+              <li>Transparent reasoning appears here.</li>
+            </ul>
+          </div>
+
+          <div class="output-block source-block">
+            <h3>Source insight</h3>
+            <p id="source-hint">The source reliability hint appears here after analysis.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

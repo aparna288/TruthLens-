@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TruthLens</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="popup-shell">
+      <header>
+        <div>
+          <span class="eyebrow">TruthLens</span>
+          <h1>News verifier</h1>
+        </div>
+        <div class="status-pill" id="status-pill">Loading page...</div>
+      </header>
+
+      <section class="content-section">
+        <label>
+          <span>Extracted story</span>
+          <textarea id="story-input" rows="8" placeholder="The article text will appear here."></textarea>
+        </label>
+
+        <label>
+          <span>Source URL</span>
+          <input id="source-input" type="text" placeholder="https://example.com" />
+        </label>
+
+        <div class="buttons">
+          <button id="analyze-btn" class="primary">Analyze</button>
+          <button id="refresh-btn" class="secondary">Reload page data</button>
+        </div>
+      </section>
+
+      <section class="result-panel" id="result-panel" hidden>
+        <div class="result-header">
+          <div class="result-chip" id="result-label">Suspicious</div>
+          <div class="result-stat">
+            <span>Credibility</span>
+            <strong id="credibility-score">--%</strong>
+          </div>
+          <div class="result-stat">
+            <span>Source</span>
+            <strong id="source-score">--%</strong>
+          </div>
+        </div>
+
+        <div class="result-block">
+          <h2>Summary</h2>
+          <p id="summary-text">The story summary will appear here.</p>
+        </div>
+
+        <div class="result-block">
+          <h2>Explanation</h2>
+          <ul id="reason-list"></ul>
+        </div>
+
+        <div class="result-block source-block">
+          <h2>Source reliability</h2>
+          <p id="source-hint"></p>
+        </div>
+      </section>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

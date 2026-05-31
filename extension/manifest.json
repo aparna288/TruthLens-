@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "TruthLens News Verifier",
+  "version": "1.0.0",
+  "description": "Detect fake, suspicious, or real news and display credibility analysis in a popup.",
+  "action": {
+    "default_title": "TruthLens",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.svg",
+    "48": "icons/icon48.svg",
+    "128": "icons/icon128.svg"
+  },
+  "permissions": ["activeTab", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
