@@ -42,14 +42,16 @@ The workspace also contains a separate React frontend in the root `src/` folder 
 
 A browser extension version is available in the `extension/` folder.
 
+The extension works on both news pages and WhatsApp Web, extracting message or article text and analyzing it for credibility.
+
 To use it:
 
 1. Open Chrome, Edge, or a Chromium-based browser.
 2. Go to `chrome://extensions` and enable Developer mode.
 3. Click "Load unpacked" and select the `extension/` directory.
-4. Open a news page, then click the TruthLens extension icon.
+4. Open a news page or WhatsApp Web chat, then click the TruthLens extension icon.
 
-The popup automatically extracts article text from the current tab and displays:
+The popup automatically extracts text from the current tab and displays:
 
 - Real / Fake / Suspicious classification
 - Credibility score

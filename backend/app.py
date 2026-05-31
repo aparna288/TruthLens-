@@ -35,8 +35,6 @@ class AnalyzeResponse(BaseModel):
     summary: str
     source_hint: str
 
-app.mount('/', StaticFiles(directory=str(FRONTEND_DIR), html=True), name='frontend')
-
 @app.post('/api/analyze', response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest):
     content = request.content.strip()
@@ -54,7 +52,9 @@ def analyze(request: AnalyzeRequest):
 def health():
     return {'status': 'ok', 'name': 'TruthLens API'}
 
+app.mount('/', StaticFiles(directory=str(FRONTEND_DIR), html=True), name='frontend')
+
 if __name__ == '__main__':
     import uvicorn
 
-    uvicorn.run('app:app', host='127.0.0.1', port=8000, reload=True)
+    uvicorn.run('app:app', host='127.0.0.1', port=9000, reload=True)

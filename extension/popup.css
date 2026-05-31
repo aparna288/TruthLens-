@@ -166,6 +166,35 @@ input:disabled {
   line-height: 1.5;
 }
 
+.meta-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--tl-border);
+}
+
+.meta-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  align-items: start;
+  font-size: 0.78rem;
+}
+
+.meta-row span {
+  color: var(--tl-text-subtle);
+  font-weight: 600;
+}
+
+.meta-row strong {
+  color: var(--tl-text-muted);
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
 .buttons {
   display: flex;
   gap: 8px;

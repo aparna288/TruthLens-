@@ -1,232 +1,254 @@
+/**
+ * TruthLens — Popup Controller
+ *
+ * Auto-analysis flow on popup open:
+ *  1. Load cached extraction (title, author, URL, article body).
+ *  2. Load cached analysis if available.
+ *  3. Otherwise extract from the active tab and analyze automatically.
+ */
+
 const statusPill = document.getElementById('status-pill');
 const storyInput = document.getElementById('story-input');
 const sourceInput = document.getElementById('source-input');
 const analyzeBtn = document.getElementById('analyze-btn');
 const refreshBtn = document.getElementById('refresh-btn');
 const resultPanel = document.getElementById('result-panel');
+const loadingPanel = document.getElementById('loading-panel');
+const emptyPanel = document.getElementById('empty-panel');
 const resultLabel = document.getElementById('result-label');
 const credibilityScore = document.getElementById('credibility-score');
 const sourceScore = document.getElementById('source-score');
 const summaryText = document.getElementById('summary-text');
 const reasonList = document.getElementById('reason-list');
 const sourceHint = document.getElementById('source-hint');
+const modelBadge = document.getElementById('model-badge');
+const loadingMsg = document.getElementById('loading-msg');
+const metaPanel = document.getElementById('meta-panel');
+const metaTitle = document.getElementById('meta-title');
+const metaAuthor = document.getElementById('meta-author');
+const metaDate = document.getElementById('meta-date');
+const metaSite = document.getElementById('meta-site');
 
-const suspiciousTerms = [
-  'shocking',
-  'secret',
-  'you won\'t believe',
-  'miracle',
-  'exposed',
-  'reveal',
-  'urgent',
-  'breaking',
-  'exclusive',
-  'click here',
-  'guaranteed',
-  'cure',
-  'everyone knows',
-  'never',
-  'always'
-];
-const trustedTerms = [
-  'according to',
-  'reported',
-  'confirmed',
-  'official',
-  'statement',
-  'data',
-  'research'
-];
-
-function normalizeText(text) {
-  return text.toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-function deriveSourceReliability(source) {
-  const normalized = source.trim().toLowerCase();
-  const domain = normalized.replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0];
-
-  const known = {
-    'nytimes.com': 0.92,
-    'bbc.com': 0.91,
-    'cnn.com': 0.88,
-    'reuters.com': 0.94,
-    'apnews.com': 0.90,
-    'washingtonpost.com': 0.89,
-    'theguardian.com': 0.90,
-    'npr.org': 0.88,
-    'aljazeera.com': 0.82,
-    'breitbart.com': 0.20,
-    'infowars.com': 0.12,
-    'theonion.com': 0.28,
-    'dailymail.co.uk': 0.45,
-    'zerohedge.com': 0.35
-  };
-
-  if (!domain) {
-    return {
-      score: 0.55,
-      hint: 'No source domain provided. Defaulting to a cautious reliability estimate.'
-    };
-  }
-
-  const knownScore = known[domain];
-  if (typeof knownScore === 'number') {
-    return {
-      score: knownScore,
-      hint: `Recognized source domain ${domain}. Reliability is estimated from editorial history and trust metrics.`
-    };
-  }
-
-  const brandSignal = domain.endsWith('.edu') || domain.endsWith('.gov') ? 0.82 : 0.55;
-  return {
-    score: brandSignal,
-    hint: `Unknown or independent source domain ${domain}. The system assigns a conservative reliability estimate.`
-  };
-}
-
-function scoreText(content) {
-  const normalized = normalizeText(content);
-  const reasons = [];
-  let score = 0.7;
-
-  suspiciousTerms.forEach((term) => {
-    if (normalized.includes(term)) {
-      score -= 0.08;
-      reasons.push(`Detected clickbait or sensational language: "${term}".`);
-    }
-  });
-
-  trustedTerms.forEach((term) => {
-    if (normalized.includes(term)) {
-      score += 0.05;
-      reasons.push(`Found evidence-oriented phrasing: "${term}".`);
-    }
-  });
-
-  const capsCount = (content.match(/[A-Z]{3,}/g) || []).length;
-  if (capsCount >= 2) {
-    score -= 0.06;
-    reasons.push('Multiple uppercase phrases suggest sensational framing.');
-  }
-
-  const punctuationFlags = (content.match(/[!?]/g) || []).length;
-  if (punctuationFlags >= 3) {
-    score -= 0.05;
-    reasons.push('Excessive punctuation may indicate exaggerated claims.');
-  }
-
-  if (/"/.test(content)) {
-    score += 0.04;
-    reasons.push('Quoted statements can imply direct attribution or source references.');
-  }
-
-  if (/(\d+%|\b\d{2,}\b|\b\d+\s+(million|billion|thousand)\b)/i.test(content)) {
-    score += 0.04;
-    reasons.push('Numeric evidence improves plausibility of the report.');
-  }
-
-  score = Math.min(0.98, Math.max(0.08, score));
-  return { score, reasons };
-}
-
-function analyzeTruthLens(content, source) {
-  const { score: sourceReliability, hint } = deriveSourceReliability(source);
-  const { score: textScore, reasons } = scoreText(content);
-  const credibilityScore = Math.round((textScore * 0.6 + sourceReliability * 0.4) * 100);
-
-  let label = 'Suspicious';
-  if (credibilityScore >= 75) {
-    label = 'Real';
-  } else if (credibilityScore <= 40) {
-    label = 'Fake';
-  }
-
-  const summary = `TruthLens classifies this story as ${label.toLowerCase()} with a credibility score of ${credibilityScore}%.`;
-  const reasoning = [
-    `Content signal: ${(textScore * 100).toFixed(0)}%.`,
-    `Source reliability: ${(sourceReliability * 100).toFixed(0)}%.`,
-    ...reasons.slice(0, 4)
-  ];
-
-  if (label === 'Real') {
-    reasoning.push('The story uses grounded language and matches a strong source signal.');
-  } else if (label === 'Fake') {
-    reasoning.push('The content has multiple sensational or unreliable indicators.');
-  } else {
-    reasoning.push('Mixed signals mean additional verification is recommended.');
-  }
-
-  return {
-    label,
-    credibilityScore,
-    sourceReliability: Math.round(sourceReliability * 100),
-    reasoning,
-    summary,
-    sourceHint: hint
-  };
-}
+const MIN_ANALYSIS_CHARS = 20;
+const verdictIcon = { Real: '✓', Fake: '✕', Suspicious: '!' };
 
 function setStatus(text) {
   statusPill.textContent = text;
 }
 
-function setResult(result) {
-  resultPanel.hidden = false;
-  resultLabel.textContent = result.label;
+function showPanel(name) {
+  loadingPanel.hidden = name !== 'loading';
+  resultPanel.hidden = name !== 'result';
+  emptyPanel.hidden = name !== 'empty';
+}
+
+function setLoadingMessage(msg) {
+  if (loadingMsg) loadingMsg.textContent = msg;
+}
+
+function setAnalyzeDisabled(disabled) {
+  analyzeBtn.disabled = disabled;
+  refreshBtn.disabled = disabled;
+  storyInput.disabled = disabled;
+  sourceInput.disabled = disabled;
+}
+
+function sendRuntimeMessage(message) {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(message, (response) => {
+      if (chrome.runtime.lastError) {
+        resolve(null);
+        return;
+      }
+      resolve(response ?? null);
+    });
+  });
+}
+
+function formatMetaValue(value) {
+  const text = (value || '').trim();
+  return text || '—';
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function getAnalysisText(pageData) {
+  if (!pageData) return '';
+  if (pageData.analysisText?.trim()) return pageData.analysisText.trim();
+  if (pageData.extractedText?.trim()) return pageData.extractedText.trim();
+  return '';
+}
+
+function populateFields(pageData, tabUrl = '') {
+  const analysisText = getAnalysisText(pageData);
+  storyInput.value = analysisText || pageData?.title || '';
+  sourceInput.value = pageData?.url || tabUrl || '';
+
+  const hasMeta = Boolean(
+    pageData?.title || pageData?.author || pageData?.publishedDate || pageData?.siteName || pageData?.source
+  );
+
+  metaPanel.hidden = !hasMeta;
+  metaTitle.textContent = formatMetaValue(pageData?.title);
+  metaAuthor.textContent = formatMetaValue(pageData?.author);
+  metaDate.textContent = formatDate(pageData?.publishedDate);
+  metaSite.textContent = formatMetaValue(pageData?.siteName || pageData?.source);
+}
+
+function renderResult(result) {
+  showPanel('result');
+
+  const icon = verdictIcon[result.label] || '•';
+  resultLabel.innerHTML = `<span aria-hidden="true">${icon}</span> ${result.label}`;
   resultLabel.className = `result-chip ${result.label.toLowerCase()}`;
   credibilityScore.textContent = `${result.credibilityScore}%`;
   sourceScore.textContent = `${result.sourceReliability}%`;
   summaryText.textContent = result.summary;
   sourceHint.textContent = result.sourceHint;
   reasonList.innerHTML = result.reasoning.map((item) => `<li>${item}</li>`).join('');
-}
 
-function extractTextFromPage(data) {
-  const articleText = data.extractedText || '';
-  const pageTitle = data.title || '';
-  const pageUrl = data.url || '';
-
-  storyInput.value = articleText || pageTitle || '';
-  sourceInput.value = pageUrl || '';
-  setStatus(articleText ? 'Page content loaded' : 'No article text found — paste manually.');
-}
-
-function analyzeCurrentStory() {
-  const article = storyInput.value.trim();
-  const source = sourceInput.value.trim();
-  if (!article || article.length < 20) {
-    setStatus('Paste or load a longer story first.');
-    return;
+  if (result.isRAG) {
+    modelBadge.textContent = '⚡ RAG fact-checked (Google Search)';
+    modelBadge.className = 'model-badge rag';
+  } else if (result.analysisMode === 'heuristic-fallback') {
+    modelBadge.textContent = '⚠️ Heuristic fallback — RAG unavailable';
+    modelBadge.className = 'model-badge heuristic';
+  } else {
+    modelBadge.textContent = '⚠️ Heuristic only — not fact-checked';
+    modelBadge.className = 'model-badge heuristic';
   }
-
-  const result = analyzeTruthLens(article, source);
-  setResult(result);
-  setStatus('Analysis complete');
 }
 
-function fetchPageData() {
-  setStatus('Fetching page content...');
-  resultPanel.hidden = true;
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (!tabs.length || !tabs[0].id) {
-      setStatus('Could not connect to the active tab.');
-      return;
-    }
-
-    chrome.tabs.sendMessage(tabs[0].id, { type: 'extractNews' }, (response) => {
-      if (chrome.runtime.lastError) {
-        setStatus('Page extraction unavailable on this site.');
-        return;
-      }
-      extractTextFromPage(response || {});
+function getCurrentTab() {
+  return new Promise((resolve) => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      resolve(tabs[0] ?? null);
     });
   });
 }
 
-analyzeBtn.addEventListener('click', analyzeCurrentStory);
-refreshBtn.addEventListener('click', fetchPageData);
+async function fetchExtraction(tabId) {
+  const response = await sendRuntimeMessage({ type: 'getExtraction', tabId });
+  return response?.extraction ?? null;
+}
 
-window.addEventListener('load', () => {
-  fetchPageData();
+async function forceExtract(tabId) {
+  const response = await sendRuntimeMessage({ type: 'extractPage', tabId });
+  return response?.extraction ?? null;
+}
+
+async function runAnalysis(article, source, tabId) {
+  setStatus('Analyzing…');
+  showPanel('loading');
+  setLoadingMessage('Searching Google + fact-checking knowledge base…');
+  setAnalyzeDisabled(true);
+
+  try {
+    const result = await asyncAnalyzeTruthLens(article, source);
+    renderResult(result);
+    setStatus(result.isRAG ? 'Done — RAG verified' : 'Done — heuristic mode');
+
+    if (tabId) {
+      await sendRuntimeMessage({ type: 'saveAnalysis', tabId, analysis: result });
+    }
+  } catch (err) {
+    console.error('TruthLens analysis error:', err);
+    setStatus('Analysis failed — try again');
+    showPanel('empty');
+  } finally {
+    setAnalyzeDisabled(false);
+  }
+}
+
+async function autoAnalyze() {
+  const tab = await getCurrentTab();
+  if (!tab?.id) {
+    setStatus('Cannot access this tab');
+    showPanel('empty');
+    return;
+  }
+
+  const tabId = tab.id;
+
+  setStatus('Loading…');
+  showPanel('loading');
+  setLoadingMessage('Extracting article and metadata…');
+  setAnalyzeDisabled(true);
+
+  const cachedAnalysis = await sendRuntimeMessage({ type: 'getAnalysis', tabId });
+  const pageData = (await fetchExtraction(tabId)) || (await forceExtract(tabId));
+
+  populateFields(pageData, tab.url);
+
+  if (cachedAnalysis?.analysis) {
+    renderResult(cachedAnalysis.analysis);
+    setStatus(
+      cachedAnalysis.analysis.isRAG ? 'Auto-verified (RAG)' : 'Auto-verified (heuristic)'
+    );
+    setAnalyzeDisabled(false);
+    return;
+  }
+
+  const analysisText = getAnalysisText(pageData);
+  if (!analysisText || analysisText.length < MIN_ANALYSIS_CHARS) {
+    setStatus('No article found — paste text manually');
+    showPanel('empty');
+    setAnalyzeDisabled(false);
+    return;
+  }
+
+  await runAnalysis(analysisText, sourceInput.value.trim() || tab.url || '', tabId);
+}
+
+analyzeBtn.addEventListener('click', async () => {
+  const article = storyInput.value.trim();
+  const source = sourceInput.value.trim();
+
+  if (!article || article.length < MIN_ANALYSIS_CHARS) {
+    setStatus('Add more text to analyze');
+    return;
+  }
+
+  const tab = await getCurrentTab();
+  await runAnalysis(article, source, tab?.id ?? null);
 });
+
+refreshBtn.addEventListener('click', async () => {
+  const tab = await getCurrentTab();
+  if (!tab?.id) {
+    autoAnalyze();
+    return;
+  }
+
+  await sendRuntimeMessage({ type: 'clearAnalysis', tabId: tab.id });
+  setStatus('Re-extracting page…');
+  showPanel('loading');
+  setLoadingMessage('Refreshing article extraction…');
+  setAnalyzeDisabled(true);
+
+  const pageData = await forceExtract(tab.id);
+  populateFields(pageData, tab.url);
+
+  const analysisText = getAnalysisText(pageData);
+  if (!analysisText || analysisText.length < MIN_ANALYSIS_CHARS) {
+    setStatus('No article found — paste text manually');
+    showPanel('empty');
+    setAnalyzeDisabled(false);
+    return;
+  }
+
+  await runAnalysis(analysisText, sourceInput.value.trim() || tab.url || '', tab.id);
+});
+
+window.addEventListener('load', autoAnalyze);

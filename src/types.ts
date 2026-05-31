@@ -7,4 +7,6 @@ export interface TruthLensResult {
   reasoning: string[];
   summary: string;
   sourceHint: string;
+  /** True when result came from the RAG backend, false for local heuristic fallback */
+  isRAG?: boolean;
 }
