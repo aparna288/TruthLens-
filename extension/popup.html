@@ -8,32 +8,62 @@
   </head>
   <body>
     <div class="popup-shell">
+
+      <!-- Header -->
       <header>
-        <div>
-          <span class="eyebrow">TruthLens</span>
-          <h1>News verifier</h1>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-4-4 1.41-1.41L11 14.17l6.59-6.59L19 9l-8 8z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="eyebrow">TruthLens</span>
+            <h1>News verifier</h1>
+          </div>
         </div>
-        <div class="status-pill" id="status-pill">Loading page...</div>
+        <div class="status-pill" id="status-pill">Loading…</div>
       </header>
 
+      <!-- Input section (always visible) -->
       <section class="content-section">
         <label>
           <span>Extracted story</span>
-          <textarea id="story-input" rows="8" placeholder="The article text will appear here."></textarea>
+          <textarea id="story-input" rows="6" placeholder="Article text will be extracted automatically…"></textarea>
         </label>
-
         <label>
           <span>Source URL</span>
           <input id="source-input" type="text" placeholder="https://example.com" />
         </label>
-
+        <p class="hint-text">Auto-analyzes on open. Supports news pages &amp; WhatsApp Web.</p>
         <div class="buttons">
           <button id="analyze-btn" class="primary">Analyze</button>
-          <button id="refresh-btn" class="secondary">Reload page data</button>
+          <button id="refresh-btn" class="secondary">↺ Re-extract page</button>
         </div>
       </section>
 
+      <!-- Loading panel -->
+      <section class="loading-panel" id="loading-panel" hidden>
+        <div class="loading-inner">
+          <div class="loading-ring"></div>
+          <div class="loading-text">
+            <strong>Verifying with RAG…</strong>
+            <p id="loading-msg">Searching Google + fact-checking knowledge base…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty / no-article state -->
+      <section class="empty-panel" id="empty-panel" hidden>
+        <div class="empty-icon" aria-hidden="true">🔍</div>
+        <p>No article text detected on this page.</p>
+        <p class="hint-text">Paste a headline or article excerpt into the field above, then click <strong>Analyze</strong>.</p>
+      </section>
+
+      <!-- Result panel -->
       <section class="result-panel" id="result-panel" hidden>
+
+        <!-- Verdict + scores -->
         <div class="result-header">
           <div class="result-chip" id="result-label">Suspicious</div>
           <div class="result-stat">
@@ -46,23 +76,33 @@
           </div>
         </div>
 
-        <div class="result-block">
-          <h2>Summary</h2>
-          <p id="summary-text">The story summary will appear here.</p>
+        <!-- RAG / heuristic badge -->
+        <div class="model-badge-row">
+          <span id="model-badge" class="model-badge"></span>
         </div>
 
+        <!-- Summary -->
         <div class="result-block">
-          <h2>Explanation</h2>
+          <h2>Summary</h2>
+          <p id="summary-text"></p>
+        </div>
+
+        <!-- Reasoning -->
+        <div class="result-block">
+          <h2>Reasoning</h2>
           <ul id="reason-list"></ul>
         </div>
 
+        <!-- Source insight -->
         <div class="result-block source-block">
           <h2>Source reliability</h2>
           <p id="source-hint"></p>
         </div>
       </section>
+
     </div>
 
+    <script src="shared-analyzer.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

@@ -3,33 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TruthLens</title>
+    <title>TruthLens — AI News Verification</title>
+    <meta name="description" content="Detect fake, suspicious, or real news with AI-powered credibility scoring and source reliability analysis." />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="page-shell">
+      <header class="site-header" id="site-header">
+        <a class="brand" href="#" aria-label="TruthLens home">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-4-4 1.41-1.41L11 14.17l6.59-6.59L19 9l-8 8z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <strong>TruthLens</strong>
+            <span>News credibility verifier</span>
+          </div>
+        </a>
+        <span class="header-badge">RAG-powered analysis</span>
+      </header>
+
       <header class="hero-panel">
         <div class="hero-copy">
-          <p class="eyebrow">TruthLens</p>
+          <p class="eyebrow">Verify before you share</p>
           <h1>Detect fake, suspicious, or real news instantly.</h1>
           <p class="hero-subtitle">
-            A clean, futuristic verification interface paired with a Python backend that scores credibility, analyzes source trust, and explains the verdict clearly.
+            Paste any headline or article excerpt. TruthLens scores credibility, analyzes source trust, and explains its verdict with transparent reasoning.
           </p>
         </div>
         <div class="hero-panel-card">
-          <p class="hero-tag">AI-driven news truth assessment</p>
+          <p class="hero-tag">Multi-layer truth assessment</p>
           <div class="hero-stats">
             <div>
               <strong>Real / Fake / Suspicious</strong>
-              <span>Clear final verdict.</span>
+              <span>Clear, actionable verdict labels.</span>
             </div>
             <div>
               <strong>Credibility score</strong>
-              <span>Data-driven signal.</span>
+              <span>Data-driven signal from text analysis.</span>
             </div>
             <div>
               <strong>Source reliability</strong>
-              <span>Publisher trust analysis.</span>
+              <span>Publisher trust and domain reputation.</span>
             </div>
           </div>
         </div>
@@ -43,57 +59,45 @@
           </div>
 
           <label>
-            <span>News content</span>
-            <textarea id="story" placeholder="Paste news text here..."></textarea>
+            <div class="label-row">
+              <span>News content</span>
+              <span class="char-count" id="char-count">0 / 20 min</span>
+            </div>
+            <textarea id="story" placeholder="Paste news text here…" aria-describedby="char-count"></textarea>
           </label>
 
           <label>
             <span>Source URL</span>
-            <input id="source" type="text" placeholder="https://example.com/news/story" />
+            <input id="source" type="url" placeholder="https://example.com/news/story" />
           </label>
 
           <div class="button-row">
-            <button id="analyze" class="button primary">Analyze story</button>
-            <button id="clear" class="button secondary">Clear</button>
+            <button id="analyze" class="button primary" disabled>
+              <span id="analyze-label">Analyze story</span>
+            </button>
+            <button id="clear" class="button secondary" type="button">Clear</button>
           </div>
         </section>
 
-        <section class="card result-card">
+        <section class="card result-card" id="result-card">
           <div class="section-title">
             <h2>Analysis result</h2>
-            <p>Review the classification, score, and reasoning.</p>
+            <p id="result-subtitle">Review the classification, score, and reasoning.</p>
           </div>
 
-          <div class="status-panel">
-            <div class="status-badge" id="label">Pending</div>
-            <div class="status-value">
-              <span>Credibility</span>
-              <strong id="credibility">--%</strong>
+          <div id="result-content">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon" aria-hidden="true">🔍</div>
+              <p>Enter news content and a source URL, then run analysis to see your credibility report.</p>
             </div>
-            <div class="status-value">
-              <span>Source reliability</span>
-              <strong id="source-reliability">--%</strong>
-            </div>
-          </div>
-
-          <div class="output-block">
-            <h3>Summary</h3>
-            <p id="summary">Enter text and source to see the TruthLens result.</p>
-          </div>
-
-          <div class="output-block">
-            <h3>Reasoning</h3>
-            <ul id="reason-list" class="reason-list">
-              <li>Transparent reasoning appears here.</li>
-            </ul>
-          </div>
-
-          <div class="output-block source-block">
-            <h3>Source insight</h3>
-            <p id="source-hint">The source reliability hint appears here after analysis.</p>
           </div>
         </section>
       </main>
+
+      <footer class="site-footer">
+        <p>TruthLens uses heuristics and optional RAG grounding. Always verify critical claims with primary sources.</p>
+        <span>© TruthLens</span>
+      </footer>
     </div>
 
     <script src="app.js"></script>
